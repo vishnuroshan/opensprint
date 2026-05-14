@@ -132,9 +132,11 @@ function Field({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const id = `field-${label}`;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label
+        htmlFor={id}
         style={{
           fontFamily: "var(--font-mono)",
           fontSize: 11,
@@ -146,6 +148,7 @@ function Field({
         {label}
       </label>
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}

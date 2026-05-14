@@ -34,13 +34,14 @@ model User {
   name         String
   passwordHash String
   avatarColor  String   @default("#C2522D")
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   workspaceMembers WorkspaceMember[]
   assignedIssues   Issue[]           @relation("Assignee")
   comments         Comment[]
   activities       Activity[]
+  attachments      Attachment[]
 }
 
 model Workspace {
@@ -55,11 +56,11 @@ model Workspace {
 }
 
 model WorkspaceMember {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   workspaceId String
   userId      String
-  role        String    @default("member")
-  joinedAt    DateTime  @default(now())
+  role        String   @default("member")
+  joinedAt    DateTime @default(now())
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -78,40 +79,82 @@ model Project {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   issues    Issue[]
+  board     Board?
+  labels    Label[]
 
   @@unique([workspaceId, slug])
+}
+
+model Board {
+  id        String   @id @default(cuid())
+  projectId String   @unique
+  name      String   @default("Board")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  columns Column[]
+}
+
+model Column {
+  id        String   @id @default(cuid())
+  boardId   String
+  name      String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  board  Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  issues Issue[]
 }
 
 model Issue {
   id          String      @id @default(cuid())
   projectId   String
+  columnId    String?
   number      Int
   title       String
   description String?
   status      IssueStatus @default(TODO)
   priority    Priority    @default(P2)
   assigneeId  String?
+  order       Float       @default(0)
+  dueDate     DateTime?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  column     Column?      @relation(fields: [columnId], references: [id], onDelete: SetNull)
   assignee   User?        @relation("Assignee", fields: [assigneeId], references: [id])
   labels     IssueLabel[]
   comments   Comment[]
   activities Activity[]
+  attachments Attachment[]
 
   @@unique([projectId, number])
 }
 
+model Label {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  color     String   @default("#E4DCCC")
+  createdAt DateTime @default(now())
+
+  project Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issues  IssueLabel[]
+
+  @@unique([projectId, name])
+}
+
 model IssueLabel {
-  id      String @id @default(cuid())
   issueId String
-  name    String
-  color   String @default("#E4DCCC")
+  labelId String
 
   issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
 
-  @@unique([issueId, name])
+  @@id([issueId, labelId])
 }
 
 model Comment {
@@ -130,10 +173,24 @@ model Activity {
   id        String   @id @default(cuid())
   issueId   String
   actorId   String
-  type      String   // e.g. "status_changed", "assigned", "commented"
+  type      String
   payload   Json     @default("{}")
   createdAt DateTime @default(now())
 
   issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
   actor User  @relation(fields: [actorId], references: [id])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  issueId      String
+  filename     String
+  url          String
+  size         Int
+  mimeType     String
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  issue      Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  uploadedBy User  @relation(fields: [uploadedById], references: [id])
 }

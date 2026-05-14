@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAppContext } from "@/app/(app)/app-context";
 
 interface TopBarProps {
   onPaletteOpen: () => void;
@@ -34,6 +35,8 @@ function Chip({ children }: { children: React.ReactNode }) {
 }
 
 export default function TopBar({ onPaletteOpen, onNew }: TopBarProps) {
+  const { activeWorkspace, activeProject } = useAppContext();
+
   return (
     <div
       style={{
@@ -45,10 +48,25 @@ export default function TopBar({ onPaletteOpen, onNew }: TopBarProps) {
         background: "var(--bg)",
       }}
     >
-      <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>iteration 14</h2>
-      <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--fg-muted)" }}>
-        · may 14 → may 28 · 14 open
-      </span>
+      {/* breadcrumb */}
+      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        {activeWorkspace && (
+          <span style={{ fontSize: 13, color: "var(--fg-muted)", fontWeight: 400 }}>
+            {activeWorkspace.name}
+          </span>
+        )}
+        {activeWorkspace && activeProject && (
+          <span style={{ fontSize: 13, color: "var(--fg-subtle)" }}>/</span>
+        )}
+        {activeProject && (
+          <span style={{ fontSize: 13, fontWeight: 600, color: "var(--fg)" }}>
+            {activeProject.name}
+          </span>
+        )}
+        {!activeWorkspace && !activeProject && (
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>board</h2>
+        )}
+      </div>
 
       <Chip>filter</Chip>
       <Chip>group: status</Chip>

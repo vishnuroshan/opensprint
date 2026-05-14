@@ -1,19 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { STATUSES, LABELS, PEOPLE, type Issue } from "@/lib/data";
+
+export interface IssueCardIssue {
+  id: string;
+  number: number;
+  title: string;
+  priority: "P1" | "P2" | "P3";
+  dueDate: string | null;
+  assignee: { name: string; avatarColor: string } | null;
+  labels: Array<{ label: { name: string; color: string } }>;
+}
 
 interface IssueCardProps {
-  issue: Issue;
-  selected: boolean;
+  issue: IssueCardIssue;
   onClick: () => void;
 }
 
-export default function IssueCard({ issue, selected, onClick }: IssueCardProps) {
+const PRIORITY_COLORS: Record<string, { bg: string; fg: string }> = {
+  P1: { bg: "var(--danger-bg)", fg: "var(--danger)" },
+  P2: { bg: "var(--warning-bg)", fg: "var(--warning)" },
+  P3: { bg: "var(--bg-sunken)", fg: "var(--fg-muted)" },
+};
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function isPastDue(dueDate: string): boolean {
+  return new Date(dueDate) < new Date(new Date().toDateString());
+}
+
+export default function IssueCard({ issue, onClick }: IssueCardProps) {
   const [hover, setHover] = useState(false);
-  const st = STATUSES[issue.status];
-  const lab = LABELS[issue.label];
-  const person = PEOPLE.find((p) => p.id === issue.who);
+  const priority = PRIORITY_COLORS[issue.priority] ?? PRIORITY_COLORS.P3;
 
   return (
     <article
@@ -22,7 +47,7 @@ export default function IssueCard({ issue, selected, onClick }: IssueCardProps) 
       onMouseLeave={() => setHover(false)}
       style={{
         background: "var(--bg-elevated)",
-        border: `1px solid ${selected ? "var(--brand-terracotta)" : hover ? "var(--border-strong)" : "var(--border)"}`,
+        border: `1px solid ${hover ? "var(--border-strong)" : "var(--border)"}`,
         borderRadius: 8,
         padding: "9px 11px",
         display: "flex",
@@ -30,77 +55,84 @@ export default function IssueCard({ issue, selected, onClick }: IssueCardProps) 
         gap: 7,
         cursor: "pointer",
         transition: "border-color 120ms var(--ease-out)",
-        boxShadow: selected ? "var(--shadow-focus)" : "var(--shadow-1)",
+        boxShadow: "var(--shadow-1)",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--fg-muted)" }}>{issue.id}</span>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--fg-muted)" }}>
+          #{issue.number}
+        </span>
         <span
           style={{
             fontFamily: "var(--font-mono)",
             fontSize: 10,
-            color: "var(--fg-subtle)",
-            textTransform: "uppercase",
-            letterSpacing: "0.04em",
+            background: priority.bg,
+            color: priority.fg,
+            padding: "1px 5px",
+            borderRadius: 3,
           }}
         >
           {issue.priority}
         </span>
-        <span
-          style={{
-            marginLeft: "auto",
-            fontFamily: "var(--font-mono)",
-            fontSize: 10.5,
-            background: st.bg,
-            color: st.fg,
-            padding: "1px 6px",
-            borderRadius: 3,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <span style={{ width: 5, height: 5, borderRadius: 999, background: st.dot, display: "inline-block" }} />
-          {st.label}
-        </span>
+        {issue.dueDate && (
+          <span
+            style={{
+              marginLeft: "auto",
+              fontFamily: "var(--font-mono)",
+              fontSize: 10,
+              color: isPastDue(issue.dueDate) ? "var(--danger)" : "var(--fg-subtle)",
+              background: isPastDue(issue.dueDate) ? "var(--danger-bg)" : "var(--bg-sunken)",
+              padding: "1px 5px",
+              borderRadius: 3,
+            }}
+          >
+            {new Date(issue.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          </span>
+        )}
+        {issue.assignee && (
+          <span
+            style={{
+              marginLeft: issue.dueDate ? 4 : "auto",
+              width: 18,
+              height: 18,
+              borderRadius: 999,
+              background: issue.assignee.avatarColor,
+              color: "#fff",
+              fontSize: 9.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: 600,
+              flexShrink: 0,
+            }}
+          >
+            {getInitials(issue.assignee.name)}
+          </span>
+        )}
       </div>
 
       <div style={{ fontSize: 13, lineHeight: 1.4, color: "var(--fg)" }}>{issue.title}</div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 1 }}>
-        {lab && (
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: 10.5,
-              background: lab.bg,
-              color: lab.fg,
-              padding: "1px 6px",
-              borderRadius: 3,
-            }}
-          >
-            {issue.label}
-          </span>
-        )}
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--fg-subtle)" }}>{issue.updated}</span>
-        <span
-          style={{
-            marginLeft: "auto",
-            width: 18,
-            height: 18,
-            borderRadius: 999,
-            background: person?.color ?? "var(--border-strong)",
-            color: "#fff",
-            fontSize: 9.5,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 600,
-          }}
-        >
-          {person?.id ?? "·"}
-        </span>
-      </div>
+      {issue.labels.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+          {issue.labels.map(({ label }) => (
+            <span
+              key={label.name}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10,
+                background: label.color + "22",
+                color: label.color,
+                padding: "1px 6px",
+                borderRadius: 3,
+                border: `1px solid ${label.color}44`,
+              }}
+            >
+              {label.name}
+            </span>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

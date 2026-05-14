@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "generate": "prisma generate",
-    "migrate": "prisma migrate dev",
-    "studio": "prisma studio"
+    "migrate": "dotenv -e ../../.env.local -- prisma migrate dev",
+    "studio": "dotenv -e ../../.env.local prisma studio"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0"
   },
   "devDependencies": {
+    "dotenv-cli": "^7.4.4",
     "prisma": "^6.1.0"
   }
 }
