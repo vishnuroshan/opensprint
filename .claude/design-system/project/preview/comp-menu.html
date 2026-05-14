@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Menu</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg-panel);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;gap:16px}
+  .menu{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 12px rgba(26,23,20,.06),0 1px 2px rgba(26,23,20,.05);padding:5px;width:280px}
+  .item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:5px;font-size:13px;color:var(--fg);cursor:default}
+  .item:hover{background:var(--bg-hover)}
+  .item.sel{background:var(--bg-selected);color:#A8421F}
+  .item .ico{width:14px;height:14px;color:var(--fg-muted);flex:none}
+  .item .lbl{flex:1}
+  .item .kb{font-family:var(--font-mono);font-size:11px;color:var(--fg-subtle);letter-spacing:.04em}
+  .sep{height:1px;background:var(--border);margin:5px 4px}
+  .head{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-subtle);padding:6px 8px 4px}
+</style></head>
+<body>
+<div class="card">
+  <div class="menu">
+    <div class="head">actions</div>
+    <div class="item sel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">assign to me</span><span class="kb">⇧A</span></div>
+    <div class="item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg><span class="lbl">mark as done</span><span class="kb">⌘⏎</span></div>
+    <div class="item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 7h10v10H7z"/></svg><span class="lbl">change status…</span><span class="kb">s</span></div>
+    <div class="sep"></div>
+    <div class="item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span class="lbl" style="color:#A8443C">delete issue</span><span class="kb">⌘⌫</span></div>
+  </div>
+</div>
+</body></html>

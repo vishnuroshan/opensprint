@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Neutrals · Light</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);font-family:var(--font-sans);overflow:hidden}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sw{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg-elevated)}
+  .sw .chip{height:54px}
+  .sw .meta{padding:7px 9px;display:flex;justify-content:space-between;align-items:baseline}
+  .sw .name{font-size:11.5px;font-weight:600;color:var(--fg)}
+  .sw .hex{font-family:var(--font-mono);font-size:10px;color:var(--fg-muted)}
+  .pair{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated)}
+  .pair .dot{width:14px;height:14px;border-radius:4px;border:1px solid var(--border)}
+  .pair .lbl{font-size:12px}
+  .pair .val{font-family:var(--font-mono);font-size:11px;color:var(--fg-muted);margin-left:auto}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">neutrals · light theme surfaces</div>
+  <div class="grid">
+    <div class="sw"><div class="chip" style="background:#FAF7F2"></div><div class="meta"><span class="name">bg</span><span class="hex">FAF7F2</span></div></div>
+    <div class="sw"><div class="chip" style="background:#F3EDE2"></div><div class="meta"><span class="name">bg-panel</span><span class="hex">F3EDE2</span></div></div>
+    <div class="sw"><div class="chip" style="background:#EDE5D6"></div><div class="meta"><span class="name">bg-sunken</span><span class="hex">EDE5D6</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div class="meta"><span class="name">bg-elevated</span><span class="hex">FFFFFF</span></div></div>
+  </div>
+  <div class="row">
+    <div class="pair"><span class="dot" style="background:#1F1B16"></span><span class="lbl">fg</span><span class="val">#1F1B16</span></div>
+    <div class="pair"><span class="dot" style="background:#6B6155"></span><span class="lbl">fg-muted</span><span class="val">#6B6155</span></div>
+    <div class="pair"><span class="dot" style="background:#97897A"></span><span class="lbl">fg-subtle</span><span class="val">#97897A</span></div>
+    <div class="pair"><span class="dot" style="background:#E4DCCC"></span><span class="lbl">border</span><span class="val">#E4DCCC</span></div>
+  </div>
+</div>
+</body></html>

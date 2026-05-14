@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voice & tone</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .box{padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.45;background:var(--bg-elevated)}
+  .yes{border-left:3px solid #5D8054}
+  .no{border-left:3px solid #A8443C;color:var(--fg-muted)}
+  .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-subtle);display:block;margin-bottom:4px}
+  .yes .tag{color:#5D8054}
+  .no .tag{color:#A8443C}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">voice · sentence-case, no exclamations, peer-to-peer</div>
+  <div class="grid">
+    <div class="box yes"><span class="tag">✓ opensprint</span>no issues yet. press c to create one.</div>
+    <div class="box no"><span class="tag">✗ not us</span>Welcome! Let's get started by creating your first issue 🎉</div>
+    <div class="box yes"><span class="tag">✓ opensprint</span>project tracking for people who write code.</div>
+    <div class="box no"><span class="tag">✗ not us</span>The all-in-one PM solution that empowers teams!</div>
+  </div>
+</div>
+</body></html>

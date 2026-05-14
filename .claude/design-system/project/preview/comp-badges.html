@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Badges & status</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .badge{font-family:var(--font-mono);font-size:11px;padding:2px 7px;border-radius:3px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;line-height:1.5}
+  .badge .dot{width:6px;height:6px;border-radius:999px}
+  .b-id{background:var(--bg-sunken);color:var(--fg);border-color:var(--border)}
+  .b-todo{background:#EDE5D6;color:#6B6155;border-color:#D7C9AB}
+  .b-prog{background:#F4E8C8;color:#8a6320;border-color:#dcc486}
+  .b-rev{background:#D8E1EC;color:#3a567a;border-color:#bccbd8}
+  .b-done{background:#E8ECD9;color:#4a6843;border-color:#c4d2af}
+  .b-blocked{background:#F3D8CF;color:#8a352e;border-color:#e4baad}
+  .label{font-family:var(--font-mono);font-size:10.5px;color:var(--fg-subtle);width:56px;flex:none;text-transform:uppercase;letter-spacing:.05em}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">badges · IDs, status, priority</div>
+  <div class="row"><span class="label">id</span>
+    <span class="badge b-id">OS-1284</span>
+    <span class="badge b-id">OS-0007</span>
+    <span class="badge b-id">RFC-12</span>
+  </div>
+  <div class="row"><span class="label">status</span>
+    <span class="badge b-todo"><span class="dot" style="background:#97897a"></span>todo</span>
+    <span class="badge b-prog"><span class="dot" style="background:#B78534"></span>in progress</span>
+    <span class="badge b-rev"><span class="dot" style="background:#4D6F8F"></span>in review</span>
+    <span class="badge b-done"><span class="dot" style="background:#5D8054"></span>done</span>
+    <span class="badge b-blocked"><span class="dot" style="background:#A8443C"></span>blocked</span>
+  </div>
+</div>
+</body></html>

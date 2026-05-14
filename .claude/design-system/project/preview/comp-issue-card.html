@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Issue card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg-panel);overflow:hidden;font-family:var(--font-sans)}
+  .wrap{padding:22px 24px;display:flex;gap:14px;flex-wrap:wrap}
+  .issue{flex:1;min-width:260px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 rgba(26,23,20,.04)}
+  .top{display:flex;align-items:center;gap:8px}
+  .id{font-family:var(--font-mono);font-size:11px;color:var(--fg-muted)}
+  .status{margin-left:auto;font-family:var(--font-mono);font-size:11px;padding:2px 7px;border-radius:3px;display:flex;align-items:center;gap:5px}
+  .status .d{width:6px;height:6px;border-radius:999px}
+  .title{font-size:14px;color:var(--fg);font-weight:500;line-height:1.35}
+  .meta{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--fg-subtle)}
+  .av{width:18px;height:18px;border-radius:999px;background:#C2522D;color:#fff;font-family:var(--font-sans);font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .av.b{background:#4D6F8F}
+  .label{font-size:10.5px;color:var(--fg);padding:1px 6px;border-radius:3px;background:#F4E8C8;font-family:var(--font-mono)}
+  .label.bug{background:#F3D8CF;color:#8a352e}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="issue">
+    <div class="top">
+      <span class="id">OS-1284</span>
+      <span class="status" style="background:#F4E8C8;color:#8a6320"><span class="d" style="background:#B78534"></span>in progress</span>
+    </div>
+    <div class="title">command palette: fuzzy match should weight prefixes higher</div>
+    <div class="meta"><span class="av">jl</span><span>·</span><span class="label">performance</span><span>·</span><span>3d</span></div>
+  </div>
+  <div class="issue">
+    <div class="top">
+      <span class="id">OS-1291</span>
+      <span class="status" style="background:#F3D8CF;color:#8a352e"><span class="d" style="background:#A8443C"></span>blocked</span>
+    </div>
+    <div class="title">webhook payloads truncated above 64kb on self-hosted instances</div>
+    <div class="meta"><span class="av b">mt</span><span>·</span><span class="label bug">bug</span><span>·</span><span>yesterday</span></div>
+  </div>
+</div>
+</body></html>

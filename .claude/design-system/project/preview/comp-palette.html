@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Command palette</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg-panel);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;justify-content:center}
+  .palette{width:100%;max-width:560px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(26,23,20,.10),0 2px 6px rgba(26,23,20,.06);overflow:hidden}
+  .input{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .input svg{width:14px;height:14px;color:var(--fg-subtle);flex:none}
+  .input input{flex:1;border:0;outline:none;background:transparent;font-family:var(--font-mono);font-size:14px;color:var(--fg)}
+  .input .esc{font-family:var(--font-mono);font-size:11px;color:var(--fg-subtle);padding:2px 6px;border:1px solid var(--border);border-radius:4px}
+  .head{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-subtle);padding:8px 14px 4px}
+  .item{display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:13.5px;color:var(--fg)}
+  .item.sel{background:var(--bg-selected)}
+  .item .ico{width:14px;height:14px;color:var(--fg-muted);flex:none}
+  .item .lbl{flex:1}
+  .item .id{font-family:var(--font-mono);font-size:11px;color:var(--fg-subtle)}
+</style></head>
+<body>
+<div class="card">
+  <div class="palette">
+    <div class="input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input value="assi" placeholder="type a command or search issues…"/>
+      <span class="esc">esc</span>
+    </div>
+    <div class="head">actions</div>
+    <div class="item sel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg><span class="lbl"><b style="font-weight:600">assi</b>gn to me</span><span class="id">⇧A</span></div>
+    <div class="item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg><span class="lbl"><b style="font-weight:600">assi</b>gn to teammate…</span><span class="id">A</span></div>
+    <div class="head">jump to issue</div>
+    <div class="item"><span class="id" style="background:var(--bg-sunken);padding:1px 6px;border-radius:3px">OS-1284</span><span class="lbl">command palette: fuzzy match…</span></div>
+  </div>
+</div>
+</body></html>

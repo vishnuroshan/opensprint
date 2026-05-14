@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Semantic colors</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);font-family:var(--font-sans);overflow:hidden}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sw{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg-elevated)}
+  .sw .strip{display:flex;height:46px}
+  .sw .strip .a{flex:1.4}
+  .sw .strip .b{flex:1}
+  .sw .meta{padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+  .sw .name{font-size:12px;font-weight:600;color:var(--fg);display:flex;align-items:center;gap:6px}
+  .sw .name .dot{width:8px;height:8px;border-radius:999px}
+  .sw .hex{font-family:var(--font-mono);font-size:10px;color:var(--fg-muted)}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">semantic · status palette</div>
+  <div class="grid">
+    <div class="sw">
+      <div class="strip"><div class="a" style="background:#5D8054"></div><div class="b" style="background:#E8ECD9"></div></div>
+      <div class="meta"><span class="name"><span class="dot" style="background:#5D8054"></span>success · sage</span><span class="hex">#5D8054 / #E8ECD9</span></div>
+    </div>
+    <div class="sw">
+      <div class="strip"><div class="a" style="background:#B78534"></div><div class="b" style="background:#F4E8C8"></div></div>
+      <div class="meta"><span class="name"><span class="dot" style="background:#B78534"></span>warning · amber</span><span class="hex">#B78534 / #F4E8C8</span></div>
+    </div>
+    <div class="sw">
+      <div class="strip"><div class="a" style="background:#A8443C"></div><div class="b" style="background:#F3D8CF"></div></div>
+      <div class="meta"><span class="name"><span class="dot" style="background:#A8443C"></span>danger · clay-red</span><span class="hex">#A8443C / #F3D8CF</span></div>
+    </div>
+    <div class="sw">
+      <div class="strip"><div class="a" style="background:#4D6F8F"></div><div class="b" style="background:#D8E1EC"></div></div>
+      <div class="meta"><span class="name"><span class="dot" style="background:#4D6F8F"></span>info · steel</span><span class="hex">#4D6F8F / #D8E1EC</span></div>
+    </div>
+  </div>
+</div>
+</body></html>

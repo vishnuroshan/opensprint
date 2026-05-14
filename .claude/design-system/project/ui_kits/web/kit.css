@@ -1,0 +1,52 @@
+/* Marketing-site utilities on top of colors_and_type.css */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.site-body {
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+.section { padding: 80px 0; }
+.section-tight { padding: 48px 0; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+  border-radius: 7px; padding: 9px 16px; line-height: 1;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  text-decoration: none;
+}
+.btn-primary { background: var(--brand-terracotta); color: #fff; border-color: #A8421F; }
+.btn-primary:hover { background: #B0481F; }
+.btn-secondary { background: var(--bg-elevated); color: var(--fg); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-ghost { background: transparent; color: var(--fg); }
+.btn-ghost:hover { background: var(--bg-hover); }
+
+.install {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--bg-sunken); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 12px 8px 14px;
+  font-family: var(--font-mono); font-size: 13px; color: var(--fg);
+}
+.install .prompt { color: var(--fg-subtle); user-select: none; }
+.install .copy { color: var(--fg-muted); margin-left: 4px; font-size: 11px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 4px; }
+
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.hairline { border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+.feature-icon {
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-sunken); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--brand-terracotta);
+}

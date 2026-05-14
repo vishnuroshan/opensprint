@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Avatars</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .row{display:flex;align-items:center;gap:12px}
+  .av{border-radius:999px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;letter-spacing:.02em;border:1.5px solid var(--bg)}
+  .stack{display:flex}
+  .stack .av{margin-left:-6px}
+  .stack .av:first-child{margin-left:0}
+  .lbl{font-family:var(--font-mono);font-size:11px;color:var(--fg-muted);width:60px;flex:none;text-transform:uppercase;letter-spacing:.05em}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">avatars · 6 player colors, mono initials</div>
+  <div class="row"><span class="lbl">size</span>
+    <span class="av" style="background:#C2522D;width:20px;height:20px;font-size:9px">jl</span>
+    <span class="av" style="background:#C2522D;width:24px;height:24px;font-size:10px">jl</span>
+    <span class="av" style="background:#C2522D;width:32px;height:32px;font-size:12px">jl</span>
+    <span class="av" style="background:#C2522D;width:44px;height:44px;font-size:15px">jl</span>
+  </div>
+  <div class="row"><span class="lbl">team</span>
+    <div class="stack">
+      <span class="av" style="background:#C2522D;width:28px;height:28px">jl</span>
+      <span class="av" style="background:#4D6F8F;width:28px;height:28px">mt</span>
+      <span class="av" style="background:#5D8054;width:28px;height:28px">ki</span>
+      <span class="av" style="background:#8A5A9A;width:28px;height:28px">ra</span>
+      <span class="av" style="background:#B78534;width:28px;height:28px">+3</span>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Motion</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;font-family:var(--font-sans)}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .row{display:flex;gap:14px;align-items:center}
+  .pill{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg-elevated);font-family:var(--font-mono);font-size:11px;color:var(--fg-muted);display:flex;align-items:center;gap:6px}
+  .pill .v{color:var(--fg)}
+  .lbl{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-subtle);width:72px;flex:none}
+  .rules{font-size:13px;color:var(--fg);line-height:1.55}
+  .rules em{color:var(--brand-terracotta);font-style:normal;font-weight:500}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">motion · subtle, quick, no bounce</div>
+  <div class="row"><span class="lbl">duration</span>
+    <span class="pill">fast <span class="v">120ms</span></span>
+    <span class="pill">base <span class="v">180ms</span></span>
+    <span class="pill">slow <span class="v">280ms</span></span>
+  </div>
+  <div class="row"><span class="lbl">easing</span>
+    <span class="pill">ease-out <span class="v">cubic-bezier(.2, .7, .2, 1)</span></span>
+  </div>
+  <div class="rules">
+    hovers fade <em>120ms</em>. popovers enter on <em>180ms</em> with 4px Y. lists stagger <em>30ms</em>.
+    <br>never spring-bounce. never overshoot. never parallax.
+  </div>
+</div>
+</body></html>

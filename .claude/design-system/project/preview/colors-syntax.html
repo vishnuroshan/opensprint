@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Syntax accents</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0;padding:0;background:var(--bg);font-family:var(--font-sans);overflow:hidden}
+  .card{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-subtle)}
+  .panel{background:var(--bg-sunken);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:var(--font-mono);font-size:13px;line-height:1.6}
+  .k{color:#A3573C}
+  .s{color:#5D8054}
+  .n{color:#B78534}
+  .f{color:#4D6F8F}
+  .t{color:#8A5A9A}
+  .c{color:#97897A;font-style:italic}
+  .p{color:#6B6155}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-family:var(--font-mono);font-size:11px}
+  .legend span{display:flex;align-items:center;gap:6px;color:var(--fg-muted)}
+  .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+</style></head>
+<body>
+<div class="card">
+  <div class="eyebrow">syntax · IDE accents</div>
+  <div class="panel">
+<span class="c">// every action has a shortcut</span><br>
+<span class="k">async function</span> <span class="f">resolveIssue</span><span class="p">(</span><span class="t">id</span><span class="p">:</span> <span class="t">string</span><span class="p">)</span> <span class="p">{</span><br>
+&nbsp;&nbsp;<span class="k">const</span> issue <span class="p">=</span> <span class="k">await</span> <span class="f">db</span><span class="p">.</span><span class="f">issues</span><span class="p">.</span><span class="f">find</span><span class="p">(</span>id<span class="p">)</span><br>
+&nbsp;&nbsp;<span class="k">return</span> <span class="p">{</span> <span class="t">status</span><span class="p">:</span> <span class="s">"done"</span><span class="p">,</span> <span class="t">closedAt</span><span class="p">:</span> <span class="n">42</span> <span class="p">}</span><br>
+<span class="p">}</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#A3573C"></i>keyword</span>
+    <span><i style="background:#5D8054"></i>string</span>
+    <span><i style="background:#B78534"></i>number</span>
+    <span><i style="background:#4D6F8F"></i>function</span>
+    <span><i style="background:#8A5A9A"></i>type</span>
+    <span><i style="background:#97897A"></i>comment</span>
+  </div>
+</div>
+</body></html>

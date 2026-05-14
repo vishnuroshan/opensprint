@@ -1,0 +1,272 @@
+/* =========================================================
+   OpenSprint — Color & Type Foundations
+   Warm, paper-toned, IDE-adjacent. Inspired by Zed One.
+   ========================================================= */
+
+/* ---------- Fonts ---------- */
+/* Display: Instrument Serif (warm editorial, sub for Tiempos/Lyon)
+   UI sans: Inter (Zed UI default)
+   Mono:    JetBrains Mono (Zed buffer default) */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  /* ---------- Brand ---------- */
+  --brand-terracotta: #c2522d;     /* primary brand mark */
+  --brand-terracotta-soft: #d97757;
+  --brand-clay:        #e9b384;    /* warm highlight */
+  --brand-paper:       #faf7f2;    /* light surface */
+  --brand-ink:         #1a1714;    /* dark surface */
+
+  /* ---------- Light theme (default) ---------- */
+  --bg:          #faf7f2;          /* page bg, paper cream */
+  --bg-panel:    #f3ede2;          /* sidebars, panels */
+  --bg-elevated: #ffffff;          /* cards, popovers */
+  --bg-sunken:   #ede5d6;          /* inset wells */
+  --bg-hover:    #efe7d8;
+  --bg-active:   #e7dcc8;
+  --bg-selected: rgba(194, 82, 45, 0.10);
+
+  --fg:          #1f1b16;          /* primary text */
+  --fg-muted:    #6b6155;          /* secondary text */
+  --fg-subtle:   #97897a;          /* tertiary, hints */
+  --fg-on-brand: #ffffff;
+
+  --border:        #e4dccc;
+  --border-strong: #cfc5b1;
+  --border-focus:  var(--brand-terracotta);
+
+  /* Semantic */
+  --success:  #5d8054;             /* sage */
+  --success-bg: #e8ecd9;
+  --warning:  #b78534;             /* amber */
+  --warning-bg: #f4e8c8;
+  --danger:   #a8443c;             /* terracotta-leaning red */
+  --danger-bg: #f3d8cf;
+  --info:     #4d6f8f;             /* steel blue */
+  --info-bg:  #d8e1ec;
+
+  /* Syntax accents (used in IDE-y surfaces) */
+  --syntax-keyword:  #a3573c;       /* warm rust */
+  --syntax-string:   #5d8054;       /* sage green */
+  --syntax-number:   #b78534;       /* amber */
+  --syntax-fn:       #4d6f8f;       /* blue */
+  --syntax-type:     #8a5a9a;       /* muted purple */
+  --syntax-comment:  #97897a;       /* fg-subtle */
+  --syntax-punct:    #6b6155;
+
+  /* Player / collab accents (warm + cool mix) */
+  --player-1: #c2522d;
+  --player-2: #4d6f8f;
+  --player-3: #5d8054;
+  --player-4: #8a5a9a;
+  --player-5: #b78534;
+  --player-6: #b15a86;
+
+  /* ---------- Type scale ---------- */
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-12: 0.75rem;     /* 12px caption / chips */
+  --fs-13: 0.8125rem;   /* 13px UI dense (sidebar items) */
+  --fs-14: 0.875rem;    /* 14px UI default */
+  --fs-15: 0.9375rem;   /* 15px body */
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;     /* H4 */
+  --fs-24: 1.5rem;      /* H3 */
+  --fs-32: 2rem;        /* H2 */
+  --fs-44: 2.75rem;     /* H1 */
+  --fs-64: 4rem;        /* hero display */
+  --fs-96: 6rem;        /* mega display */
+
+  --lh-tight: 1.05;
+  --lh-snug:  1.2;
+  --lh-base:  1.5;
+  --lh-loose: 1.7;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* ---------- Radii ---------- */
+  --r-1: 3px;            /* tags, tiny chips */
+  --r-2: 5px;            /* inputs */
+  --r-3: 7px;            /* buttons */
+  --r-4: 10px;           /* cards */
+  --r-5: 14px;           /* large surfaces */
+  --r-full: 999px;
+
+  /* ---------- Shadows (warm, low) ---------- */
+  --shadow-1: 0 1px 0 rgba(26, 23, 20, 0.04);
+  --shadow-2: 0 1px 2px rgba(26, 23, 20, 0.06), 0 1px 1px rgba(26, 23, 20, 0.04);
+  --shadow-3: 0 4px 12px rgba(26, 23, 20, 0.06), 0 1px 2px rgba(26, 23, 20, 0.05);
+  --shadow-4: 0 12px 32px rgba(26, 23, 20, 0.10), 0 2px 6px rgba(26, 23, 20, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(194, 82, 45, 0.22);
+  --shadow-inset: inset 0 1px 0 rgba(26, 23, 20, 0.04);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+}
+
+/* ---------- Dark theme ---------- */
+[data-theme="dark"], .dark {
+  --bg:          #16130f;
+  --bg-panel:    #1c1814;
+  --bg-elevated: #221e19;
+  --bg-sunken:   #110e0b;
+  --bg-hover:    #26211b;
+  --bg-active:   #2f2922;
+  --bg-selected: rgba(217, 119, 87, 0.16);
+
+  --fg:          #ece4d5;
+  --fg-muted:    #a39684;
+  --fg-subtle:   #6f6354;
+  --fg-on-brand: #1a1714;
+
+  --border:        #2c2620;
+  --border-strong: #3d3529;
+  --border-focus:  var(--brand-terracotta-soft);
+
+  --success:  #8aa97e;
+  --success-bg: #2a3322;
+  --warning:  #d4a35b;
+  --warning-bg: #3a2e16;
+  --danger:   #d97a6c;
+  --danger-bg: #3a201c;
+  --info:     #87a3c0;
+  --info-bg:  #1d2935;
+
+  --syntax-keyword: #d97757;
+  --syntax-string:  #8aa97e;
+  --syntax-number:  #d4a35b;
+  --syntax-fn:      #87a3c0;
+  --syntax-type:    #c397cf;
+  --syntax-comment: #6f6354;
+  --syntax-punct:   #a39684;
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-4: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 3px rgba(217, 119, 87, 0.30);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- Semantic element styles ---------- */
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-15);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";  /* Inter tabular-friendly */
+}
+
+.display, h1.display {
+  font-family: var(--font-serif);
+  font-size: var(--fs-64);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+h1 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-44);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+h2 {
+  font-size: var(--fs-32);
+  line-height: var(--lh-snug);
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: var(--fs-24);
+  line-height: var(--lh-snug);
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+h4 {
+  font-size: var(--fs-20);
+  line-height: var(--lh-snug);
+  font-weight: 600;
+}
+
+p {
+  font-size: var(--fs-15);
+  line-height: var(--lh-base);
+  color: var(--fg);
+}
+
+small, .caption {
+  font-size: var(--fs-12);
+  color: var(--fg-muted);
+  letter-spacing: 0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+code:not(pre code) {
+  background: var(--bg-sunken);
+  padding: 0.08em 0.36em;
+  border-radius: var(--r-1);
+  color: var(--syntax-keyword);
+  font-size: 0.88em;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-size: 0.78em;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--r-2);
+  color: var(--fg-muted);
+}
+
+a {
+  color: var(--brand-terracotta);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover { text-decoration: underline; }
+
+::selection { background: rgba(194, 82, 45, 0.22); }
