@@ -1,19 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
+const API = process.env.API_URL ?? "http://localhost:3001";
 
 export async function GET(
-  req: NextRequest,
+  _req: Request,
   { params }: { params: Promise<{ workspaceId: string }> }
 ) {
-  const token = req.cookies.get("token")?.value;
-  if (!token) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
-
   const { workspaceId } = await params;
-  const upstream = await fetch(`${API_URL}/workspaces/${workspaceId}/members`, {
+  const token = (await cookies()).get("token")?.value;
+  const res = await fetch(`${API}/workspaces/${workspaceId}/members`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  const data = await upstream.json() as unknown;
-  return NextResponse.json(data, { status: upstream.status });
+  return NextResponse.json(await res.json(), { status: res.status });
 }

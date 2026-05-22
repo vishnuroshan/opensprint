@@ -4,11 +4,17 @@ import { createContext, useContext } from "react";
 import { SEED_ISSUES, type Issue } from "@/lib/data";
 import type { Workspace, Project } from "@/lib/workspace-types";
 
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  avatarColor: string;
+}
+
 export interface AppContextValue {
   issues: Issue[];
   selectedIssueId: string | null;
   setSelectedIssueId: (id: string | null) => void;
-  openPalette: () => void;
   workspaces: Workspace[];
   activeWorkspace: Workspace | null;
   setActiveWorkspace: (w: Workspace) => void;
@@ -17,13 +23,13 @@ export interface AppContextValue {
   setActiveProject: (p: Project) => void;
   reloadWorkspaces: () => void;
   reloadProjects: () => void;
+  currentUser: CurrentUser | null;
 }
 
 export const AppContext = createContext<AppContextValue>({
   issues: SEED_ISSUES,
   selectedIssueId: null,
   setSelectedIssueId: () => {},
-  openPalette: () => {},
   workspaces: [],
   activeWorkspace: null,
   setActiveWorkspace: () => {},
@@ -32,6 +38,7 @@ export const AppContext = createContext<AppContextValue>({
   setActiveProject: () => {},
   reloadWorkspaces: () => {},
   reloadProjects: () => {},
+  currentUser: null,
 });
 
 export function useAppContext() {

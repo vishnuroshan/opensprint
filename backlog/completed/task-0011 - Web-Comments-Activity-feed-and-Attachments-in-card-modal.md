@@ -1,9 +1,10 @@
 ---
 id: TASK-0011
 title: 'Web: Comments, Activity feed, and Attachments in card modal'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-05-14 18:46'
+updated_date: '2026-05-22 06:44'
 labels:
   - frontend
 milestone: m-0
@@ -47,3 +48,9 @@ Extend the card detail modal (TASK-0010) with Comments, Activity, and Attachment
 - [ ] #7 Attached files list shows download links and delete button (uploader only)
 - [ ] #8 Deleting an attachment removes it from the list immediately
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Extended IssueModal with Comments, Activity feed, and Attachments.\n\nNew proxy routes:\n- GET/POST /api/issues/[issueId]/comments\n- PATCH/DELETE /api/comments/[commentId]\n- GET /api/issues/[issueId]/activity\n- GET/POST /api/issues/[issueId]/attachments\n- DELETE /api/attachments/[attachmentId]\n- GET /api/auth/me\n\nNew features in IssueModal:\n- Attachments section (always visible below description): file drop zone, XHR upload with progress bar, file list with download links and delete (uploader only)\n- Comments tab: threaded list with author avatar, relative timestamps, optimistic add, edit/delete for own comments\n- Activity tab: chronological event list with human-readable descriptions for all event types\n- Tabs switch between Comments and Activity\n\nAppContext changes:\n- Added CurrentUser interface and currentUser field\n- layout.tsx fetches /api/auth/me on mount and stores current user\n- IssueModal reads currentUser from context to gate edit/delete UI"
+<!-- SECTION:FINAL_SUMMARY:END -->

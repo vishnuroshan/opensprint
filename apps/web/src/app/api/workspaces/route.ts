@@ -1,33 +1,24 @@
-import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
-const API_URL = process.env.API_URL ?? "http://localhost:3001";
+const API = process.env.API_URL ?? "http://localhost:3001";
 
-export async function GET(req: NextRequest) {
-  const token = req.cookies.get("token")?.value;
-  if (!token) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
-
-  const upstream = await fetch(`${API_URL}/workspaces`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  const data = await upstream.json() as unknown;
-  return NextResponse.json(data, { status: upstream.status });
+async function authHeaders() {
+  const token = (await cookies()).get("token")?.value;
+  return { Authorization: `Bearer ${token}` };
 }
 
-export async function POST(req: NextRequest) {
-  const token = req.cookies.get("token")?.value;
-  if (!token) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
+export async function GET() {
+  const res = await fetch(`${API}/workspaces`, { headers: await authHeaders() });
+  return NextResponse.json(await res.json(), { status: res.status });
+}
 
-  const body = await req.json() as unknown;
-  const upstream = await fetch(`${API_URL}/workspaces`, {
+export async function POST(req: Request) {
+  const body = await req.json();
+  const res = await fetch(`${API}/workspaces`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { "Content-Type": "application/json", ...(await authHeaders()) },
     body: JSON.stringify(body),
   });
-
-  const data = await upstream.json() as unknown;
-  return NextResponse.json(data, { status: upstream.status });
+  return NextResponse.json(await res.json(), { status: res.status });
 }

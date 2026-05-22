@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { WorkspaceRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
@@ -31,7 +32,7 @@ export class WorkspaceService {
         data: { name: dto.name, slug },
       });
       await tx.workspaceMember.create({
-        data: { workspaceId: workspace.id, userId, role: 'owner' },
+        data: { workspaceId: workspace.id, userId, role: WorkspaceRole.OWNER },
       });
       return workspace;
     });
@@ -100,7 +101,7 @@ export class WorkspaceService {
     if (existing) throw new ConflictException('user is already a member');
 
     return this.prisma.workspaceMember.create({
-      data: { workspaceId, userId: target.id, role: dto.role ?? 'member' },
+      data: { workspaceId, userId: target.id, role: WorkspaceRole.MEMBER },
     });
   }
 
@@ -116,6 +117,6 @@ export class WorkspaceService {
       where: { workspaceId_userId: { workspaceId, userId } },
     });
     if (!member) throw new NotFoundException('workspace not found');
-    if (member.role !== 'owner') throw new ForbiddenException('owner access required');
+    if (member.role !== WorkspaceRole.OWNER) throw new ForbiddenException('owner access required');
   }
 }

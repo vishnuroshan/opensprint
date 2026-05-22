@@ -7,6 +7,7 @@ export interface IssueCardIssue {
   number: number;
   title: string;
   priority: "P1" | "P2" | "P3";
+  order: number;
   dueDate: string | null;
   assignee: { name: string; avatarColor: string } | null;
   labels: Array<{ label: { name: string; color: string } }>;

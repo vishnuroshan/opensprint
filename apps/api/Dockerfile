@@ -24,13 +24,18 @@ ENV NODE_ENV=production
 RUN addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 nestjs
 
-# Mirror the monorepo layout so pnpm symlinks resolve correctly
 WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/apps/api/dist ./apps/api/dist
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/package.json ./apps/api/package.json
+# Prisma schema + migrations needed for migrate deploy at runtime
+COPY --from=builder --chown=nestjs:nodejs /app/packages/db/prisma ./packages/db/prisma
+
+COPY --chown=nestjs:nodejs apps/api/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh && mkdir -p /app/apps/api/uploads && chown nestjs:nodejs /app/apps/api/uploads
 
 USER nestjs
 WORKDIR /app/apps/api
 EXPOSE 3001
-CMD ["node", "dist/main.js"]
+CMD ["/entrypoint.sh"]

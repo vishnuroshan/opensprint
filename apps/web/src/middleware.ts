@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/board", "/onboarding"];
+const PROTECTED = ["/", "/board", "/onboarding"];
 const AUTH_PAGES = ["/login", "/register"];
+const PUBLIC = ["/invite"];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
 
-  const isProtected = PROTECTED.some((p) => pathname.startsWith(p));
+  const isPublic = PUBLIC.some((p) => pathname.startsWith(p));
+  const isProtected = !isPublic && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const isAuthPage = AUTH_PAGES.some((p) => pathname.startsWith(p));
 
   if (isProtected && !token) {
@@ -26,5 +28,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/board/:path*", "/onboarding/:path*", "/login", "/register"],
+  matcher: ["/", "/board/:path*", "/onboarding/:path*", "/login", "/register", "/invite/:path*", "/board/settings/:path*"],
 };

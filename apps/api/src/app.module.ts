@@ -13,6 +13,8 @@ import { ActivityModule } from './activity/activity.module';
 import { LabelModule } from './label/label.module';
 import { CommentModule } from './comment/comment.module';
 import { AttachmentModule } from './attachment/attachment.module';
+import { InviteModule } from './invite/invite.module';
+import { NotificationModule } from './notification/notification.module';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { AttachmentModule } from './attachment/attachment.module';
     LabelModule,
     CommentModule,
     AttachmentModule,
+    InviteModule,
+    NotificationModule,
   ],
   controllers: [AppController],
 })

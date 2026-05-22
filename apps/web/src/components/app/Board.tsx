@@ -1,7 +1,22 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  closestCorners,
+  type DragStartEvent,
+  type DragOverEvent,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, horizontalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import IssueCard, { type IssueCardIssue } from "./IssueCard";
+import SortableColumn from "./SortableColumn";
 
 export interface BoardColumn {
   id: string;
@@ -17,11 +32,10 @@ export interface BoardData {
   columns: BoardColumn[];
 }
 
-interface BoardProps {
-  board: BoardData | null;
-  loading: boolean;
-  activeProjectId: string | null;
-  onRefetch: () => void;
+interface ActiveDrag {
+  type: "card" | "column";
+  id: string;
+  data: IssueCardIssue | BoardColumn;
 }
 
 interface ColumnMenuState {
@@ -40,13 +54,155 @@ interface AddColumnState {
   value: string;
 }
 
-export default function Board({ board, loading, activeProjectId, onRefetch }: BoardProps) {
+interface BoardProps {
+  board: BoardData | null;
+  loading: boolean;
+  activeProjectId: string | null;
+  onRefetch: () => void;
+  onIssueClick: (issueId: string) => void;
+}
+
+function computeOrder(issues: IssueCardIssue[], afterIndex: number): number {
+  const prev = issues[afterIndex - 1]?.order as number | undefined;
+  const next = issues[afterIndex]?.order as number | undefined;
+  if (prev === undefined && next === undefined) return 1;
+  if (prev === undefined) return (next as number) / 2;
+  if (next === undefined) return (prev as number) + 1;
+  return (prev + next) / 2;
+}
+
+export default function Board({
+  board,
+  loading,
+  activeProjectId,
+  onRefetch,
+  onIssueClick,
+}: BoardProps) {
+  const [localBoard, setLocalBoard] = useState<BoardData | null>(null);
+  const [activeDrag, setActiveDrag] = useState<ActiveDrag | null>(null);
   const [columnMenu, setColumnMenu] = useState<ColumnMenuState | null>(null);
   const [quickCreate, setQuickCreate] = useState<QuickCreateState | null>(null);
   const [addColumn, setAddColumn] = useState<AddColumnState>({ active: false, value: "" });
-  const renameRef = useRef<HTMLInputElement>(null);
-  const quickCreateRef = useRef<HTMLInputElement>(null);
-  const addColRef = useRef<HTMLInputElement>(null);
+
+  const displayBoard = localBoard ?? board;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  function handleDragStart(event: DragStartEvent) {
+    const { active } = event;
+    const data = active.data.current as { type: "card" | "column"; columnId?: string; issue?: IssueCardIssue; column?: BoardColumn };
+    setLocalBoard(board);
+    if (data.type === "card") {
+      setActiveDrag({ type: "card", id: String(active.id), data: data.issue! });
+    } else {
+      const col = (localBoard ?? board)?.columns.find((c) => c.id === active.id);
+      if (col) setActiveDrag({ type: "column", id: String(active.id), data: col });
+    }
+  }
+
+  function handleDragOver(event: DragOverEvent) {
+    const { active, over } = event;
+    if (!over) return;
+
+    const activeData = active.data.current as { type: "card" | "column" };
+    if (activeData.type !== "card") return;
+
+    const activeId = String(active.id);
+    const overId = String(over.id);
+
+    setLocalBoard((prev) => {
+      if (!prev) return prev;
+
+      // Find the card's current column from live state — not from drag-start data
+      const activeColIdx = prev.columns.findIndex((c) => c.issues.some((i) => i.id === activeId));
+      if (activeColIdx === -1) return prev;
+
+      // Target column: over.id is either a column id or a card id
+      const targetColIdx =
+        prev.columns.findIndex((c) => c.id === overId) !== -1
+          ? prev.columns.findIndex((c) => c.id === overId)
+          : prev.columns.findIndex((c) => c.issues.some((i) => i.id === overId));
+
+      if (targetColIdx === -1 || activeColIdx === targetColIdx) return prev;
+
+      const issue = prev.columns[activeColIdx].issues.find((i) => i.id === activeId)!;
+      const overCardIdx = prev.columns[targetColIdx].issues.findIndex((i) => i.id === overId);
+      const insertIdx = overCardIdx !== -1 ? overCardIdx : prev.columns[targetColIdx].issues.length;
+
+      return {
+        ...prev,
+        columns: prev.columns.map((col, idx) => {
+          if (idx === activeColIdx) return { ...col, issues: col.issues.filter((i) => i.id !== activeId) };
+          if (idx === targetColIdx) {
+            const newIssues = [...col.issues];
+            newIssues.splice(insertIdx, 0, issue);
+            return { ...col, issues: newIssues };
+          }
+          return col;
+        }),
+      };
+    });
+  }
+
+  async function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    setActiveDrag(null);
+    if (!over || !localBoard) {
+      setLocalBoard(null);
+      return;
+    }
+
+    const snapshot = board;
+    const activeData = active.data.current as { type: "card" | "column"; columnId?: string };
+
+    if (activeData.type === "column") {
+      const oldIdx = localBoard.columns.findIndex((c) => c.id === String(active.id));
+      const newIdx = localBoard.columns.findIndex((c) => c.id === String(over.id));
+      if (oldIdx === newIdx) { setLocalBoard(null); return; }
+
+      const reordered = arrayMove(localBoard.columns, oldIdx, newIdx);
+      setLocalBoard({ ...localBoard, columns: reordered });
+
+      try {
+        const res = await fetch(`/api/boards/${localBoard.id}/columns/reorder`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ columnIds: reordered.map((c) => c.id) }),
+        });
+        if (!res.ok) throw new Error("reorder failed");
+      } catch {
+        alert("Failed to reorder columns. Reverting.");
+        setLocalBoard(snapshot);
+      }
+      return;
+    }
+
+    // Card drop — find the card's final column from live localBoard state
+    const activeId = String(active.id);
+    const targetCol = localBoard.columns.find((c) => c.issues.some((i) => i.id === activeId));
+    if (!targetCol) { setLocalBoard(null); return; }
+
+    const dropIdx = targetCol.issues.findIndex((i) => i.id === activeId);
+    const order = computeOrder(targetCol.issues, dropIdx);
+
+    try {
+      const res = await fetch(`/api/issues/${activeId}/move`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ columnId: targetCol.id, order }),
+      });
+      if (!res.ok) throw new Error("move failed");
+      onRefetch();
+    } catch {
+      alert("Failed to move card. Reverting.");
+      setLocalBoard(snapshot);
+      return;
+    }
+    setLocalBoard(null);
+  }
 
   async function handleRenameColumn(columnId: string, name: string) {
     if (!name.trim()) return;
@@ -77,9 +233,9 @@ export default function Board({ board, loading, activeProjectId, onRefetch }: Bo
   }
 
   async function handleAddColumn(name: string) {
-    if (!name.trim() || !board) return;
+    if (!name.trim() || !displayBoard) return;
     setAddColumn({ active: false, value: "" });
-    await fetch(`/api/boards/${board.id}/columns`, {
+    await fetch(`/api/boards/${displayBoard.id}/columns`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name.trim() }),
@@ -105,7 +261,7 @@ export default function Board({ board, loading, activeProjectId, onRefetch }: Bo
     );
   }
 
-  if (!board) {
+  if (!displayBoard) {
     return (
       <div
         style={{
@@ -123,305 +279,141 @@ export default function Board({ board, loading, activeProjectId, onRefetch }: Bo
   }
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflowX: "auto",
-        overflowY: "hidden",
-        padding: 14,
-        display: "flex",
-        flexDirection: "row",
-        gap: 12,
-        background: "var(--bg)",
-      }}
-      onClick={() => setColumnMenu(null)}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
     >
-      {board.columns.map((col) => {
-        const isMenuOpen = columnMenu?.columnId === col.id;
-        const isRenaming = isMenuOpen && columnMenu.mode === "rename";
-        const isQuickCreating = quickCreate?.columnId === col.id;
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowX: "auto",
+          overflowY: "hidden",
+          padding: 14,
+          display: "flex",
+          flexDirection: "row",
+          gap: 12,
+          background: "var(--bg)",
+        }}
+        onClick={() => setColumnMenu(null)}
+      >
+        <SortableContext
+          items={displayBoard.columns.map((c) => c.id)}
+          strategy={horizontalListSortingStrategy}
+        >
+          {displayBoard.columns.map((col) => (
+            <SortableColumn
+              key={col.id}
+              column={col}
+              columnMenu={columnMenu}
+              setColumnMenu={setColumnMenu}
+              onRename={(id, name) => void handleRenameColumn(id, name)}
+              onDelete={(id) => void handleDeleteColumn(id)}
+              isQuickCreating={quickCreate?.columnId === col.id}
+              quickCreateValue={quickCreate?.columnId === col.id ? quickCreate.value : ""}
+              onQuickCreateChange={(v) =>
+                setQuickCreate((prev) => (prev ? { ...prev, value: v } : null))
+              }
+              onQuickCreate={(id, title) => void handleQuickCreate(id, title)}
+              onQuickCreateOpen={(id) => setQuickCreate({ columnId: id, value: "" })}
+              onQuickCreateCancel={() => setQuickCreate(null)}
+              onIssueClick={onIssueClick}
+            />
+          ))}
+        </SortableContext>
 
-        return (
-          <div
-            key={col.id}
-            style={{
-              width: 280,
-              flexShrink: 0,
-              background: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: 10,
-              padding: 10,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              minHeight: 0,
-            }}
-          >
-            {/* Column header */}
-            <div
+        {/* Add column */}
+        <div style={{ width: 280, flexShrink: 0 }}>
+          {addColumn.active ? (
+            <input
+              autoFocus
+              placeholder="column name…"
+              value={addColumn.value}
+              onChange={(e) => setAddColumn({ active: true, value: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void handleAddColumn(addColumn.value);
+                if (e.key === "Escape") setAddColumn({ active: false, value: "" });
+              }}
+              onBlur={() => {
+                if (addColumn.value.trim()) {
+                  void handleAddColumn(addColumn.value);
+                } else {
+                  setAddColumn({ active: false, value: "" });
+                }
+              }}
               style={{
+                background: "var(--bg-elevated)",
+                border: "1px solid var(--border-focus)",
+                borderRadius: 6,
+                padding: "5px 8px",
+                fontSize: 12,
+                fontFamily: "var(--font-sans)",
+                color: "var(--fg)",
+                outline: "none",
+                width: "100%",
+                boxSizing: "border-box",
+              }}
+            />
+          ) : (
+            <button
+              onClick={() => setAddColumn({ active: true, value: "" })}
+              style={{
+                background: "transparent",
+                border: "1px dashed var(--border)",
+                borderRadius: 10,
+                padding: "10px 14px",
+                cursor: "pointer",
+                color: "var(--fg-subtle)",
+                fontSize: 12,
+                fontFamily: "var(--font-sans)",
+                width: "100%",
+                textAlign: "left",
                 display: "flex",
                 alignItems: "center",
                 gap: 6,
-                padding: "0 2px",
-                position: "relative",
               }}
             >
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 10.5,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  color: "var(--fg-muted)",
-                  flex: 1,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {col.name}
-              </span>
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 10,
-                  color: "var(--fg-subtle)",
-                }}
-              >
-                {col.issues.length}
-              </span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isMenuOpen) {
-                    setColumnMenu(null);
-                  } else {
-                    setColumnMenu({ columnId: col.id, mode: "menu", renameValue: col.name });
-                  }
-                }}
-                style={{
-                  background: "transparent",
-                  border: 0,
-                  cursor: "pointer",
-                  color: "var(--fg-subtle)",
-                  padding: "2px 4px",
-                  borderRadius: 4,
-                  fontSize: 14,
-                  lineHeight: 1,
-                }}
-              >
-                ···
-              </button>
+              <span style={{ fontSize: 16, lineHeight: 1 }}>+</span> add column
+            </button>
+          )}
+        </div>
+      </div>
 
-              {isMenuOpen && !isRenaming && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  style={{
-                    position: "absolute",
-                    top: "100%",
-                    right: 0,
-                    zIndex: 10,
-                    background: "var(--bg-elevated)",
-                    border: "1px solid var(--border-strong)",
-                    borderRadius: 6,
-                    padding: 4,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                    minWidth: 110,
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-                  }}
-                >
-                  <button
-                    onClick={() =>
-                      setColumnMenu({ columnId: col.id, mode: "rename", renameValue: col.name })
-                    }
-                    style={menuItemStyle}
-                  >
-                    rename
-                  </button>
-                  <button
-                    onClick={() => void handleDeleteColumn(col.id)}
-                    style={{ ...menuItemStyle, color: "var(--danger)" }}
-                  >
-                    delete
-                  </button>
-                </div>
-              )}
-
-              {isRenaming && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ position: "absolute", top: "100%", right: 0, zIndex: 10 }}
-                >
-                  <input
-                    ref={renameRef}
-                    autoFocus
-                    value={columnMenu.renameValue}
-                    onChange={(e) =>
-                      setColumnMenu((prev) =>
-                        prev ? { ...prev, renameValue: e.target.value } : null
-                      )
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") void handleRenameColumn(col.id, columnMenu.renameValue);
-                      if (e.key === "Escape") setColumnMenu(null);
-                    }}
-                    onBlur={() => void handleRenameColumn(col.id, columnMenu.renameValue)}
-                    style={inlineInputStyle}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Issue list */}
-            <div
-              style={{
-                flex: 1,
-                overflowY: "auto",
-                display: "flex",
-                flexDirection: "column",
-                gap: 7,
-                minHeight: 40,
-              }}
-            >
-              {col.issues.map((issue) => (
-                <IssueCard key={issue.id} issue={issue} onClick={() => {}} />
-              ))}
-              {col.issues.length === 0 && (
-                <div
-                  style={{
-                    fontSize: 11.5,
-                    color: "var(--fg-subtle)",
-                    textAlign: "center",
-                    padding: "14px 0",
-                  }}
-                >
-                  drop cards here
-                </div>
-              )}
-            </div>
-
-            {/* Quick create */}
-            {isQuickCreating ? (
-              <input
-                ref={quickCreateRef}
-                autoFocus
-                placeholder="issue title…"
-                value={quickCreate.value}
-                onChange={(e) =>
-                  setQuickCreate((prev) => (prev ? { ...prev, value: e.target.value } : null))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void handleQuickCreate(col.id, quickCreate.value);
-                  if (e.key === "Escape") setQuickCreate(null);
-                }}
-                onBlur={() => {
-                  if (quickCreate.value.trim()) {
-                    void handleQuickCreate(col.id, quickCreate.value);
-                  } else {
-                    setQuickCreate(null);
-                  }
-                }}
-                style={inlineInputStyle}
-              />
-            ) : (
-              <button
-                onClick={() => setQuickCreate({ columnId: col.id, value: "" })}
-                style={{
-                  background: "transparent",
-                  border: 0,
-                  cursor: "pointer",
-                  color: "var(--fg-subtle)",
-                  fontSize: 11.5,
-                  fontFamily: "var(--font-sans)",
-                  textAlign: "left",
-                  padding: "4px 2px",
-                  borderRadius: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                }}
-              >
-                <span style={{ fontSize: 14, lineHeight: 1 }}>+</span> add card
-              </button>
-            )}
+      <DragOverlay>
+        {activeDrag?.type === "card" && (
+          <div style={{ opacity: 0.95, boxShadow: "0 8px 24px rgba(0,0,0,0.18)", borderRadius: 8 }}>
+            <IssueCard issue={activeDrag.data as IssueCardIssue} onClick={() => {}} />
           </div>
-        );
-      })}
-
-      {/* Add column */}
-      <div style={{ width: 280, flexShrink: 0 }}>
-        {addColumn.active ? (
-          <input
-            ref={addColRef}
-            autoFocus
-            placeholder="column name…"
-            value={addColumn.value}
-            onChange={(e) => setAddColumn({ active: true, value: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void handleAddColumn(addColumn.value);
-              if (e.key === "Escape") setAddColumn({ active: false, value: "" });
-            }}
-            onBlur={() => {
-              if (addColumn.value.trim()) {
-                void handleAddColumn(addColumn.value);
-              } else {
-                setAddColumn({ active: false, value: "" });
-              }
-            }}
-            style={{ ...inlineInputStyle, width: "100%", boxSizing: "border-box" }}
-          />
-        ) : (
-          <button
-            onClick={() => setAddColumn({ active: true, value: "" })}
+        )}
+        {activeDrag?.type === "column" && (
+          <div
             style={{
-              background: "transparent",
-              border: "1px dashed var(--border)",
+              width: 280,
+              background: "var(--bg-elevated)",
+              border: "1px solid var(--border-strong)",
               borderRadius: 10,
-              padding: "10px 14px",
-              cursor: "pointer",
-              color: "var(--fg-subtle)",
-              fontSize: 12,
-              fontFamily: "var(--font-sans)",
-              width: "100%",
-              textAlign: "left",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
+              padding: 10,
+              opacity: 0.95,
+              boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
             }}
           >
-            <span style={{ fontSize: 16, lineHeight: 1 }}>+</span> add column
-          </button>
+            <span
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10.5,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                color: "var(--fg-muted)",
+              }}
+            >
+              {(activeDrag.data as BoardColumn).name}
+            </span>
+          </div>
         )}
-      </div>
-    </div>
+      </DragOverlay>
+    </DndContext>
   );
 }
-
-const menuItemStyle: React.CSSProperties = {
-  background: "transparent",
-  border: 0,
-  cursor: "pointer",
-  color: "var(--fg)",
-  fontSize: 12,
-  fontFamily: "var(--font-sans)",
-  padding: "5px 8px",
-  textAlign: "left",
-  borderRadius: 4,
-  width: "100%",
-};
-
-const inlineInputStyle: React.CSSProperties = {
-  background: "var(--bg-elevated)",
-  border: "1px solid var(--border-focus)",
-  borderRadius: 6,
-  padding: "5px 8px",
-  fontSize: 12,
-  fontFamily: "var(--font-sans)",
-  color: "var(--fg)",
-  outline: "none",
-  width: 220,
-};

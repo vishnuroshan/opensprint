@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAppContext } from "@/app/(app)/app-context";
+import NotificationBell from "./NotificationBell";
 import type { Workspace, Project } from "@/lib/workspace-types";
 
 function avatarColor(name: string): string {
@@ -316,6 +317,7 @@ export default function Sidebar() {
     setActiveProject,
     reloadWorkspaces,
     reloadProjects,
+    currentUser,
   } = useAppContext();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -648,7 +650,7 @@ export default function Sidebar() {
               width: 24,
               height: 24,
               borderRadius: 999,
-              background: "#C2522D",
+              background: currentUser?.avatarColor ?? "#C2522D",
               color: "#fff",
               display: "flex",
               alignItems: "center",
@@ -658,34 +660,51 @@ export default function Sidebar() {
               flex: "none",
             }}
           >
-            me
+            {currentUser ? initials(currentUser.name) : "?"}
           </span>
           {!collapsed && (
-            <>
-              <span style={{ fontSize: 12.5, color: "var(--fg)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                account
-              </span>
-              <button
-                onClick={() => void handleLogout()}
-                title="sign out"
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--fg-subtle)",
-                  display: "flex",
-                  alignItems: "center",
-                  padding: 2,
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-              </button>
-            </>
+            <span style={{ fontSize: 12.5, color: "var(--fg)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {currentUser?.name ?? "account"}
+            </span>
           )}
+          <NotificationBell collapsed={collapsed} />
+          <button
+            onClick={() => router.push("/board/settings")}
+            title="settings"
+            style={{
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              color: "var(--fg-subtle)",
+              display: "flex",
+              alignItems: "center",
+              padding: 2,
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button
+            onClick={() => void handleLogout()}
+            title="sign out"
+            style={{
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              color: "var(--fg-subtle)",
+              display: "flex",
+              alignItems: "center",
+              padding: 2,
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
         </div>
       </aside>
 

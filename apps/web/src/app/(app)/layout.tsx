@@ -3,18 +3,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/app/Sidebar";
-import StatusBar from "@/components/app/StatusBar";
 import Inspector from "@/components/app/Inspector";
-import CommandPalette from "@/components/app/CommandPalette";
 import { SEED_ISSUES, type Issue, type StatusKey } from "@/lib/data";
-import { AppContext } from "./app-context";
+import { AppContext, type CurrentUser } from "./app-context";
 import { useTheme } from "@/components/ThemeProvider";
 import type { Workspace, Project } from "@/lib/workspace-types";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
   const [issues, setIssues] = useState<Issue[]>(SEED_ISSUES);
   const { toggleTheme } = useTheme();
 
@@ -22,6 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [activeWorkspace, setActiveWorkspace] = useState<Workspace | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   const selectedIssue = issues.find((i) => i.id === selectedIssueId) ?? null;
 
@@ -58,6 +56,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void fetchWorkspaces();
+    void fetch("/api/auth/me").then(async (r) => {
+      if (r.ok) setCurrentUser(await r.json() as CurrentUser);
+    });
   }, [fetchWorkspaces]);
 
   useEffect(() => {
@@ -68,10 +69,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setPaletteOpen(true);
-      }
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "L") {
         e.preventDefault();
         toggleTheme();
@@ -100,7 +97,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         issues,
         selectedIssueId,
         setSelectedIssueId,
-        openPalette: () => setPaletteOpen(true),
         workspaces,
         activeWorkspace,
         setActiveWorkspace: handleSetActiveWorkspace,
@@ -109,6 +105,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         setActiveProject,
         reloadWorkspaces: () => { void fetchWorkspaces(); },
         reloadProjects: () => { if (activeWorkspace) void fetchProjects(activeWorkspace.id); },
+        currentUser,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
@@ -125,15 +122,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             />
           )}
         </div>
-        <StatusBar />
-        <CommandPalette
-          open={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
-          onJump={(id) => {
-            setSelectedIssueId(id);
-            setPaletteOpen(false);
-          }}
-        />
       </div>
     </AppContext.Provider>
   );

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../notification/notification.service';
 import { CreateIssueDto } from './dto/create-issue.dto';
 import { UpdateIssueDto } from './dto/update-issue.dto';
 import { MoveIssueDto } from './dto/move-issue.dto';
@@ -14,7 +15,10 @@ const issueIncludes = {
 
 @Injectable()
 export class IssueService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationService,
+  ) {}
 
   async create(projectId: string, dto: CreateIssueDto) {
     return this.prisma.$transaction(async (tx) => {
@@ -73,17 +77,36 @@ export class IssueService {
   }
 
   async update(id: string, dto: UpdateIssueDto) {
-    const issue = await this.prisma.issue.findUnique({ where: { id } });
+    const issue = await this.prisma.issue.findUnique({
+      where: { id },
+      include: { project: { include: { workspace: { select: { id: true } } } } },
+    });
     if (!issue) throw new NotFoundException('issue not found');
 
-    return this.prisma.issue.update({
+    const updated = await this.prisma.issue.update({
       where: { id },
       data: {
         ...dto,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
       },
-      include: issueIncludes,
+      include: {
+        ...issueIncludes,
+        assignee: { select: { id: true, name: true, avatarColor: true } },
+      },
     });
+
+    // Notify new assignee if assigneeId changed
+    if (dto.assigneeId && dto.assigneeId !== issue.assigneeId) {
+      await this.notifications.emit(dto.assigneeId, 'issue_assigned', {
+        issueId: id,
+        issueTitle: issue.title,
+        actorName: 'someone',
+        workspaceId: issue.project.workspace.id,
+        projectId: issue.projectId,
+      });
+    }
+
+    return updated;
   }
 
   async remove(id: string) {

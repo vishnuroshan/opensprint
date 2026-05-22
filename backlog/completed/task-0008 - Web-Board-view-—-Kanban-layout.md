@@ -1,10 +1,10 @@
 ---
 id: TASK-0008
 title: 'Web: Board view — Kanban layout'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-05-14 18:45'
-updated_date: '2026-05-14 19:05'
+updated_date: '2026-05-22 05:45'
 labels:
   - frontend
 milestone: m-0

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useAppContext } from "@/app/(app)/app-context";
 
 interface TopBarProps {
-  onPaletteOpen: () => void;
   onNew: () => void;
 }
 
@@ -34,7 +33,7 @@ function Chip({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function TopBar({ onPaletteOpen, onNew }: TopBarProps) {
+export default function TopBar({ onNew }: TopBarProps) {
   const { activeWorkspace, activeProject } = useAppContext();
 
   return (
@@ -73,38 +72,6 @@ export default function TopBar({ onPaletteOpen, onNew }: TopBarProps) {
       <Chip>sort: priority</Chip>
 
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
-        <button
-          onClick={onPaletteOpen}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            background: "var(--bg-elevated)",
-            border: "1px solid var(--border)",
-            padding: "4px 8px 4px 10px",
-            borderRadius: 6,
-            cursor: "pointer",
-            color: "var(--fg-muted)",
-            fontSize: 12.5,
-          }}
-        >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
-          </svg>
-          <span>find or run a command</span>
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: 10.5,
-              color: "var(--fg-subtle)",
-              borderLeft: "1px solid var(--border)",
-              paddingLeft: 8,
-              marginLeft: 4,
-            }}
-          >
-            ⌘K
-          </span>
-        </button>
         <button
           onClick={onNew}
           style={{

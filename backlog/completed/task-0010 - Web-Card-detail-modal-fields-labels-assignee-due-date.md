@@ -1,9 +1,10 @@
 ---
 id: TASK-0010
 title: 'Web: Card detail modal (fields, labels, assignee, due date)'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-05-14 18:46'
+updated_date: '2026-05-22 06:22'
 labels:
   - frontend
 milestone: m-0
@@ -45,3 +46,9 @@ All field saves are optimistic — update local TanStack Query cache immediately
 - [ ] #7 Closing the modal navigates back without losing board scroll position
 - [ ] #8 Modal is keyboard navigable and closable with Escape
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Implemented the card detail modal (IssueModal.tsx) and wired it into the board page.\n\nNew files:\n- `IssueModal.tsx` — full-screen overlay modal with left content area + right metadata sidebar. Inline-editable title and description, priority segmented control, assignee dropdown (workspace members), due date picker, label multi-select, label manager panel (create/delete labels). All mutations are optimistic with rollback.\n- `api/issues/[issueId]/labels/[labelId]/route.ts` — POST/DELETE proxy\n- `api/projects/[projectId]/labels/route.ts` — GET/POST proxy\n- `api/labels/[labelId]/route.ts` — PATCH/DELETE proxy\n\nModified:\n- `board/page.tsx` — added `useSearchParams` for `?issue=<id>` URL sync, `openIssue`/`closeIssue` push/pop via router, renders IssueModal when query param present\n- `Board.tsx` — `onIssueClick` now calls `openIssue` (was no-op)"
+<!-- SECTION:FINAL_SUMMARY:END -->

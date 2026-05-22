@@ -14,11 +14,15 @@ import { WorkspaceService } from './workspace.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
 import { AddMemberDto } from './dto/add-member.dto';
+import { InviteService } from '../invite/invite.service';
 
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard)
 export class WorkspaceController {
-  constructor(private readonly workspaces: WorkspaceService) {}
+  constructor(
+    private readonly workspaces: WorkspaceService,
+    private readonly invites: InviteService,
+  ) {}
 
   @Post()
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateWorkspaceDto) {
@@ -61,6 +65,11 @@ export class WorkspaceController {
     @Body() dto: AddMemberDto,
   ) {
     return this.workspaces.addMember(user.id, id, dto);
+  }
+
+  @Post(':id/invites')
+  createInvite(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.invites.createInvite(user.id, id);
   }
 
   @Delete(':id/members/:userId')
